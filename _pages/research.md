@@ -10,6 +10,8 @@ redirect_from:
 ---
 
 # Research
+### [Shape-Preserving Networks: Encoding Structural Knowledge through Derivative Constraints and Nested Integration](/research/shape-preserving-networks/)
+M. Suau, A. Edwards, A. Durkin, I. Howell, G. Pinto, M. Artola, D. Jarne Ornia, S. Kumar. **Preprint, December 2026.** [PDF](/research/shape-preserving-networks/SPN_paper.pdf)
 ### [Breaking Habits: On the Role of the Advantage Function in Learning Causal State Representations](https://arxiv.org/abs/2506.11912)
 M. Suau. **Preprint. Presented at RLDM 2025**
 ### [Bad Habits: Policy Confounding and Out-of-Trajectory Generalization in RL.](https://rlj.org/papers/suau2024habits)

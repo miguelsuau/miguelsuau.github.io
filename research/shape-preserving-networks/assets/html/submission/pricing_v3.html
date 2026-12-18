@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<title>Dynamic pricing explorer</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+(function () {
+  var AX = {gridcolor: "#eeeeee", linecolor: "#b5b5b5", zerolinecolor: "#b5b5b5", ticks: "",
+            tickfont: {color: "#6b6b6b"}, title: {font: {color: "#6b6b6b"}}};
+  var SC = {gridcolor: "#eeeeee", linecolor: "#b5b5b5", zerolinecolor: "#b5b5b5",
+            tickfont: {color: "#6b6b6b"}, title: {font: {color: "#6b6b6b"}}};
+  var TPL = {layout: {font: {family: "Inter, system-ui, -apple-system, sans-serif", color: "#444444"}, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+    xaxis: AX, yaxis: AX, scene: {xaxis: SC, yaxis: SC, zaxis: SC},
+    legend: {bgcolor: "rgba(0,0,0,0)", font: {color: "#444444"}},
+    hoverlabel: {bgcolor: "#fff", bordercolor: "#d4d4d0", font: {family: "Inter, system-ui, -apple-system, sans-serif", color: "#1d1d1b"}},
+    colorway: ["#257de0", "#f47230", "#00b894", "#6a4ce2"]}};
+  function wrap(name) {
+    var f = Plotly[name];
+    Plotly[name] = function (gd, data, layout, config) {
+      if (Array.isArray(data)) { layout = layout || {}; if (!layout.template) layout.template = TPL; }
+      else if (data && typeof data === "object") { data.layout = data.layout || {}; if (!data.layout.template) data.layout.template = TPL; }
+      return f.call(Plotly, gd, data, layout, config);
+    };
+  }
+  wrap("newPlot"); wrap("react");
+})();
+</script>
+<style>
+  body { font-family: Inter, system-ui, -apple-system, sans-serif;
+         margin: 0; padding: 12px; color: #1d1d1b; }
+  select, button, input { font: inherit; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;
+              margin-bottom: 6px; font-size: 14px; }
+  .controls label { display: flex; flex-direction: column; gap: 2px; }
+  .models { display: flex; gap: 12px; align-items: center; }
+  .models span { display: flex; align-items: center; gap: 4px; }
+  #main { height: 560px; min-width: 300px; }
+  input[type=range] { width: 190px; }
+  .val { font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+  .readout { font-size: 13px; margin: 4px 0 8px; padding: 6px 8px;
+             background: #f6f6f4; border-radius: 6px; line-height: 1.5; }
+  .readout b { font-variant-numeric: tabular-nums; }
+  .note { font-size: 12px; color: #666; margin-top: 6px; }
+  body { color: #1d1d1b; }
+  .panel { font-size: 14px; font-weight: 600; margin: 18px 0 2px; color: #1d1d1b; }
+  .panel:first-of-type { margin-top: 4px; }
+  .panel .sub { font-weight: 400; color: #6b6b6b; font-size: 12.5px; margin-left: 8px; }
+  .note { font-size: 12.5px; color: #5f5f5a; line-height: 1.5; margin: 2px 0 0; max-width: 860px; }
+  #dem { height: 290px; }
+  #eff, #res { height: 290px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 14px 0 0;
+         padding-top: 12px; border-top: 1px solid #eeeeee; font-size: 13px; color: #444444; }
+  .bar select { font: inherit; padding: 2px 6px; border: 1px solid #d4d4d0; border-radius: 6px; background: #fff; }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="panel">A. Demand and high-price days by time of day</div>
+<div id="dem"></div>
+<div class="note" id="profnote"></div>
+<div class="bar">
+  <label>Price level <select id="lv"><option value="High">High price</option><option value="Low">Low price</option></select></label>
+  <span id="keys" style="display: contents;"></span>
+</div>
+<div class="panel" id="efftitle"></div>
+<div id="eff"></div>
+<div class="note" id="effnote"></div>
+<div class="panel" id="restitle"></div>
+<div id="res"></div>
+<div class="note" id="resnote"></div>
+<script id="app-data">window.__APP_DATA__={"sets":{"price":"Price only","notime":"+ temperature","time":"+ hour, weekday"},"pick":{"price":"0.01","notime":"0.1","time":"100"},"E":{"price":{"spn":{"High":[-0.7,0.1],"Low":[24.8,1.8]},"mlp":{"High":[74.1,2.6],"Low":[29.2,1.5]},"pinn_med":{"High":[0.1,0.3],"Low":[0.5,0.3]},"pinn_pick":{"High":[64.6,2.0],"Low":[20.0,2.7]}},"notime":{"spn":{"High":[-5.7,1.7],"Low":[21.1,3.3]},"mlp":{"High":[50.8,5.6],"Low":[14.4,3.7]},"pinn_med":{"High":[4.5,0.2],"Low":[10.2,5.3]},"pinn_pick":{"High":[9.9,0.7],"Low":[21.9,2.8]}},"time":{"spn":{"High":[-26.3,0.9],"Low":[35.2,0.5]},"mlp":{"High":[-19.4,2.4],"Low":[29.2,2.5]},"pinn_med":{"High":[-33.0,0.9],"Low":[30.1,0.6]},"pinn_pick":{"High":[-41.9,4.9],"Low":[17.8,7.3]}}},"R":{"price":{"spn":{"High":[59.8,0.9],"Low":[0.3,1.7]},"mlp":{"High":[-11.9,3.0],"Low":[-1.0,1.9]},"pinn_med":{"High":[56.2,1.4],"Low":[21.6,1.2]},"pinn_pick":{"High":[-2.7,4.6],"Low":[7.9,3.2]}},"notime":{"spn":{"High":[57.5,1.5],"Low":[-11.5,3.1]},"mlp":{"High":[6.4,6.3],"Low":[1.4,5.6]},"pinn_med":{"High":[46.3,1.4],"Low":[0.8,3.8]},"pinn_pick":{"High":[43.5,0.9],"Low":[-10.6,3.6]}},"time":{"spn":{"High":[0.1,1.3],"Low":[-4.4,0.6]},"mlp":{"High":[-5.3,5.3],"Low":[0.8,2.4]},"pinn_med":{"High":[3.6,0.7],"Low":[-2.2,0.7]},"pinn_pick":{"High":[12.7,4.9],"Low":[9.3,6.4]}}},"prof":{"demand":[306,270,243,225,215,209,202,201,200,205,214,238,267,308,347,381,402,414,412,409,403,403,403,406,409,411,409,404,398,399,402,418,439,477,509,549,575,598,603,601,588,577,560,542,504,460,405,352],"high":[2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,2.5,3.0,3.0,3.0,3.0,3.0,3.0,2.7,2.7,3.6,3.6,3.6,3.6,3.6,3.6,3.3,3.3,3.3,3.3,3.3,3.3,9.3,9.3,9.3,9.3,9.3,9.3,9.3,9.3,9.3,9.3,9.3,9.3,2.5,2.5],"low":[10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.7,10.1,10.1,10.1,10.1,10.1,10.1,10.4,10.4,11.2,11.2,11.2,11.2,11.2,11.2,11.5,11.5,11.5,11.5,11.5,11.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,5.5,10.7,10.7]},"bench":{"High":-26.5,"Low":21.5}};</script>
+<script>
+
+const D = window.__APP_DATA__;
+const el = id => document.getElementById(id);
+const KEYS = ["spn", "mlp", "pinn_med", "pinn_pick"];
+const SETK = Object.keys(D.sets);
+// the paper's model colors, the same in every explorer
+const COLORS = {spn: "#257de0", mlp: "#f47230", pinn_med: "#00b894", pinn_pick: "#6a4ce2"};
+const NAME = {spn: "SPN", mlp: "MLP", pinn_med: "PINN, median over λ", pinn_pick: "PINN, picked λ"};
+const INK = "#1d1d1b", MUTED = "#6b6b6b", GRID = "#eeeeee", AXIS = "#b5b5b5";
+const lamTxt = l => ({"0.0001": "10⁻⁴", "0.001": "10⁻³"})[l] || l;
+const LV = () => el("lv").value;
+const hodTxt = i => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
+const CFG = {displayModeBar: false, responsive: true};
+const OFF = {spn: -0.21, mlp: -0.07, pinn_med: 0.07, pinn_pick: 0.21};
+const BASE = {paper_bgcolor: "#fff", plot_bgcolor: "#fff", showlegend: false, hovermode: "closest",
+  font: {size: 12, color: "#444444"},
+  hoverlabel: {bgcolor: "#fff", bordercolor: "#d4d4d0", font: {color: INK, size: 12}}};
+const yAxis = title => ({title: {text: title, font: {size: 12, color: MUTED}, standoff: 8}, gridcolor: GRID, gridwidth: 1,
+  zeroline: false, showline: false, ticks: "", tickfont: {color: MUTED}});
+const EVENING = [34, 46];   // 17:00 to 23:00, where the high prices cluster
+
+function eveningBand() {
+  return {type: "rect", xref: "x", yref: "paper", x0: EVENING[0] - 0.5, x1: EVENING[1] - 0.5, y0: 0, y1: 1,
+          fillcolor: "rgba(236,70,71,0.05)", line: {width: 0}, layer: "below"};
+}
+function drawProfile() {
+  const x = D.prof.demand.map((_, i) => i), tv = x.filter(i => i % 4 === 0);
+  Plotly.react("dem", [
+    {x, y: D.prof.high, type: "bar", yaxis: "y2", marker: {color: "rgba(236,70,71,0.30)", cornerradius: 3},
+     customdata: x.map(hodTxt), hovertemplate: "%{customdata}: a high price on %{y:.1f}% of days<extra></extra>"},
+    {x, y: D.prof.demand, mode: "lines", line: {color: INK, width: 2, shape: "spline", smoothing: 0.6},
+     customdata: x.map(hodTxt), hovertemplate: "%{customdata}: mean demand %{y} W<extra></extra>"}],
+    Object.assign({}, BASE, {margin: {l: 70, r: 64, t: 20, b: 30}, bargap: 0.3, shapes: [eveningBand()],
+      xaxis: {tickvals: tv, ticktext: tv.map(hodTxt), range: [-0.5, 47.5], showgrid: false, zeroline: false,
+              showline: true, linecolor: AXIS, ticks: "", tickfont: {color: MUTED}},
+      yaxis: Object.assign(yAxis("Mean demand (W)"), {rangemode: "tozero"}),
+      yaxis2: {title: {text: "High-price days (%)", font: {size: 12, color: MUTED}, standoff: 8}, overlaying: "y", side: "right",
+               showgrid: false, zeroline: false, ticks: "", tickfont: {color: MUTED}, range: [0, 1.4 * Math.max(...D.prof.high)]},
+      annotations: [{x: (EVENING[0] + EVENING[1]) / 2 - 0.5, y: 1, yref: "paper", yanchor: "bottom", showarrow: false,
+                     text: "17:00 to 23:00", font: {size: 11, color: MUTED}}]}), CFG);
+  const ev = D.prof.high.slice(...EVENING), rest = D.prof.high.slice(0, EVENING[0]).concat(D.prof.high.slice(EVENING[1]));
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  el("profnote").textContent = `The trial set a high price on ${mean(ev).toFixed(0)}% of days between 17:00 and 23:00, ` +
+    `against ${mean(rest).toFixed(0)}% at other times, and that is when demand peaks. ` +
+    "A model that sees the price but not the time of day can read the evening peak as an effect of the high price.";
+}
+
+function groupTraces(src, lv) {
+  return KEYS.map(k => ({
+    x: SETK.map((s, i) => i + OFF[k]), y: SETK.map(s => src[s][k][lv][0]),
+    error_y: {type: "data", array: SETK.map(s => src[s][k][lv][1]), visible: true, color: COLORS[k], thickness: 1.5, width: 0},
+    mode: "markers", marker: {size: 12, color: COLORS[k], line: {color: "#fff", width: 2}},
+    customdata: SETK.map(s => [D.sets[s], src[s][k][lv][1], k === "pinn_pick" ? ` (λ = ${lamTxt(D.pick[s])})` : ""]),
+    hovertemplate: "<b>" + NAME[k] + "%{customdata[2]}</b><br>%{customdata[0]}: %{y:.1f} ± %{customdata[1]:.1f} W<extra></extra>"}));
+}
+// one column per input set, with a faint band behind every other column
+const SETTXT = {price: "Price only", notime: "Price + temperature", time: "Price + hour, weekday"};
+const setAxis = {tickvals: [0, 1, 2], ticktext: SETK.map(s => SETTXT[s] || D.sets[s]), range: [-0.5, 2.5], zeroline: false,
+  showgrid: false, ticks: "", tickfont: {color: INK, size: 12.5},
+  title: {text: "Inputs", font: {size: 12, color: MUTED}, standoff: 6}};
+const colBands = () => [0, 1, 2].filter(i => i % 2 === 0).map(i => ({type: "rect", xref: "x", yref: "paper", x0: i - 0.5, x1: i + 0.5,
+  y0: 0, y1: 1, fillcolor: "#f6f6f4", line: {width: 0}, layer: "below"}));
+const zero = () => ({type: "line", xref: "paper", x0: 0, x1: 1, y0: 0, y1: 0, line: {color: AXIS, width: 1}});
+
+function drawEff() {
+  const lv = LV(), r = D.bench[lv];
+  const shapes = colBands().concat([zero(),
+    {type: "line", xref: "paper", x0: 0, x1: 1, y0: r, y1: r, line: {color: MUTED, width: 1.5, dash: "6px,4px"}}]);
+  const ann = [{xref: "paper", x: 0.005, y: r, xanchor: "left", yanchor: lv === "High" ? "top" : "bottom", showarrow: false,
+    text: `benchmark ${r > 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} W`, font: {size: 11.5, color: MUTED}}];
+  Plotly.react("eff", groupTraces(D.E, lv), Object.assign({}, BASE, {margin: {l: 70, r: 16, t: 8, b: 44}, shapes, annotations: ann,
+    xaxis: setAxis, yaxis: yAxis("Change vs normal price (W)")}), CFG);
+  el("efftitle").innerHTML = `B. Effect of a ${lv.toLowerCase()} price<span class="sub">mean ± std over 5 seeds</span>`;
+  el("effnote").textContent = (lv === "High"
+    ? "The law of demand requires a drop at the high price, below zero. "
+    : "The law of demand requires a rise at the low price, above zero. ") +
+    "The SPN keeps the right sign with every input set" + (lv === "High"
+      ? `, and with the time inputs its estimate, ${D.E[SETK[2]].spn.High[0].toFixed(0)} W, matches the benchmark of ${D.bench.High.toFixed(1)} W.`
+      : ".");
+}
+
+function drawRes() {
+  const lv = LV();
+  Plotly.react("res", groupTraces(D.R, lv), Object.assign({}, BASE, {margin: {l: 70, r: 16, t: 8, b: 44},
+    shapes: colBands().concat([zero()]), xaxis: setAxis, yaxis: yAxis("Data minus fit (W)")}), CFG);
+  el("restitle").innerHTML = `C. Residual at ${lv.toLowerCase()}-price half-hours<span class="sub">data minus fit, mean ± std over 5 seeds</span>`;
+  const s0 = D.R[SETK[1]].spn.High[0], s2 = D.R[SETK[2]].spn.High[0];
+  el("resnote").textContent = lv === "High"
+    ? `Without the time of day the SPN cannot explain the evening peak through the price, so it under-predicts the high-price half-hours by about ${s0.toFixed(0)} W. ` +
+      `The residual falls to ${s2.toFixed(0)} W once the hour and weekday are inputs. The MLP fits the peak through the price instead, and its small residual hides the confounding.`
+    : "Low prices are rarer during the evening peak than at other times, so the confounding is weaker at the low price and the residuals are smaller.";
+}
+
+function init() {
+  el("keys").innerHTML = KEYS.map(k => `<span class="key"><i style="background:${COLORS[k]}"></i>${NAME[k]}</span>`).join("");
+  el("lv").addEventListener("input", () => { drawEff(); drawRes(); });
+  drawProfile(); drawEff(); drawRes();
+}
+init();
+
+</script>
+</body>
+</html>
